@@ -15,7 +15,7 @@ from db import get_connection, init_db
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "discipulado-caminho-da-fe-2026")
 
-# Garante que a base de dados e tabelas existem ao iniciar com o Gunicorn
+# Inicializa a base de dados em /tmp/discipulado.db ao arrancar
 init_db()
 
 
@@ -64,7 +64,6 @@ def index():
 
 
 @app.route("/login", methods=["GET", "POST"])
-@app.route("/entrada", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         email = (request.form.get("email") or "").strip().lower()
@@ -87,6 +86,17 @@ def login():
 
         flash("E-mail ou senha inválidos.")
 
+    return render_template("entrada.html")
+
+
+@app.route("/entrada", methods=["GET", "POST"])
+def entrada():
+    if request.method == "POST":
+        email = (request.form.get("email") or "").strip().lower()
+        if email:
+            flash("Se este e-mail estiver registado, contacta o suporte ou administrador.")
+        else:
+            flash("Introduza o seu e-mail.")
     return render_template("entrada.html")
 
 
