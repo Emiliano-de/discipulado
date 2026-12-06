@@ -2,7 +2,7 @@ import os
 import sqlite3
 from werkzeug.security import generate_password_hash
 
-BASE_DIR = os.path.dirname(os.path.abspath(_file_))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DB = "/tmp/discipulado.db" if os.path.isdir("/tmp") else os.path.join(BASE_DIR, "discipulado.db")
 DB_NAME = os.environ.get("DB_PATH", DEFAULT_DB)
 
