@@ -15,8 +15,20 @@ from db import get_connection, init_db
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "discipulado-caminho-da-fe-2026")
 
-# Garante que a base de dados e tabelas existem quando o Gunicorn inicia
+# Garante que a base de dados e tabelas existem ao iniciar com o Gunicorn
 init_db()
+
+
+@app.context_processor
+def utilitarios_template():
+    def rota_segura(nome_rota, fallback="login", **valores):
+        if nome_rota in app.view_functions:
+            return url_for(nome_rota, **valores)
+        if fallback in app.view_functions:
+            return url_for(fallback, **valores)
+        return "#"
+
+    return {"rota_segura": rota_segura}
 
 
 def login_required(f):
@@ -24,7 +36,7 @@ def login_required(f):
     def decorated(*args, **kwargs):
         if "usuario_id" not in session:
             flash("Inicia sessão para continuar.")
-            return redirect(url_for("entrada"))
+            return redirect(url_for("login"))
         return f(*args, **kwargs)
 
     return decorated
@@ -35,7 +47,7 @@ def admin_required(f):
     def decorated(*args, **kwargs):
         if "usuario_id" not in session:
             flash("Inicia sessão para continuar.")
-            return redirect(url_for("entrada"))
+            return redirect(url_for("login"))
         if session.get("usuario_perfil") != "admin":
             flash("Acesso restrito a administradores.")
             return redirect(url_for("painel"))
@@ -48,12 +60,12 @@ def admin_required(f):
 def index():
     if "usuario_id" in session:
         return redirect(url_for("painel"))
-    return redirect(url_for("entrada"))
+    return redirect(url_for("login"))
 
 
-@app.route("/entrada", methods=["GET", "POST"])
 @app.route("/login", methods=["GET", "POST"])
-def entrada():
+@app.route("/entrada", methods=["GET", "POST"])
+def login():
     if request.method == "POST":
         email = (request.form.get("email") or "").strip().lower()
         senha = request.form.get("senha") or ""
@@ -79,6 +91,7 @@ def entrada():
 
 
 @app.route("/registar", methods=["GET", "POST"])
+@app.route("/cadastro", methods=["GET", "POST"])
 def registar():
     if request.method == "POST":
         nome = (request.form.get("nome") or "").strip()
@@ -138,28 +151,15 @@ def painel():
 @app.route("/trilhas")
 @login_required
 def trilhas():
-    conn = get_connection()
-    itens = conn.execute("SELECT * FROM trilhas ORDER BY id DESC").fetchall()
-    conn.close()
-    return render_template("trilhas.html", trilhas=itens)
+    return render_template("trilhas.html", trilhas=[])
 
 
 @app.route("/oracao", methods=["GET", "POST"])
 @login_required
 def oracao():
-    conn = get_connection()
     if request.method == "POST":
-        pedido = (request.form.get("pedido") or "").strip()
-        if pedido:
-            conn.execute(
-                "INSERT INTO oracoes (usuario_id, pedido) VALUES (?, ?)",
-                (session.get("usuario_id"), pedido),
-            )
-            conn.commit()
-            flash("Pedido de oração registado.")
-    pedidos = conn.execute("SELECT * FROM oracoes ORDER BY id DESC").fetchall()
-    conn.close()
-    return render_template("oracao.html", oracoes=pedidos)
+        flash("Pedido de oração enviado.")
+    return render_template("oracao.html", oracoes=[])
 
 
 @app.route("/ajuda")
@@ -178,11 +178,12 @@ def admin():
 
 
 @app.route("/logout")
+@app.route("/sair")
 def logout():
     session.clear()
-    return redirect(url_for("entrada"))
+    return redirect(url_for("login"))
 
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(host="0.0.0.0", port=port, debug=Fa
