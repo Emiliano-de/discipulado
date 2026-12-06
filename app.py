@@ -1,3 +1,4 @@
+
 import os
 from functools import wraps
 from flask import (
@@ -12,18 +13,108 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 from db import get_connection, init_db
 
-app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "discipulado-chave-segura-2026")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 
-# Garante que as tabelas existem mesmo quando o Gunicorn inicia a aplicação
+app = Flask(__name__, template_folder=TEMPLATES_DIR)
+app.secret_key = os.environ.get("SECRET_KEY", "discipulado-caminho-da-fe-2026")
+
+
+def garantir_templates_base():
+    os.makedirs(TEMPLATES_DIR, exist_ok=True)
+
+    login_path = os.path.join(TEMPLATES_DIR, "login.html")
+    if not os.path.exists(login_path):
+        with open(login_path, "w", encoding="utf-8") as f:
+            f.write("""<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discipulado — Caminho da Fé</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 24px; }
+    .box { max-width: 420px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; }
+    input { width: 100%; padding: 10px; margin: 8px 0 14px; box-sizing: border-box; }
+    button { width: 100%; padding: 10px; background: #1f6feb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .msg { padding: 10px; background: #fff3cd; border: 1px solid #ffe69c; border-radius: 6px; margin-bottom: 14px; }
+    hr { margin: 24px 0; border: none; border-top: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Discipulado — Caminho da Fé</h2>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for msg in messages %}
+          <div class="msg">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <h3>Entrar</h3>
+    <form method="POST" action="{{ url_for('login') }}">
+      <label>E-mail</label>
+      <input type="email" name="email" required>
+      <label>Senha</label>
+      <input type="password" name="senha" required>
+      <button type="submit">ENTRAR</button>
+    </form>
+
+    <hr>
+
+    <h3>Criar conta</h3>
+    <form method="POST" action="{{ url_for('registar') }}">
+      <label>Nome</label>
+      <input type="text" name="nome" required>
+      <label>E-mail</label>
+      <input type="email" name="email" required>
+      <label>Senha</label>
+      <input type="password" name="senha" required>
+      <button type="submit">CRIAR CONTA</button>
+    </form>
+  </div>
+</body>
+</html>
+""")
+
+    painel_path = os.path.join(TEMPLATES_DIR, "painel.html")
+    if not os.path.exists(painel_path):
+        with open(painel_path, "w", encoding="utf-8") as f:
+            f.write("""<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel — Discipulado</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 24px; }
+    .box { max-width: 560px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    a { display: inline-block; margin-top: 16px; color: #1f6feb; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Bem-vindo, {{ nome }}</h2>
+    <p><strong>E-mail:</strong> {{ email }}</p>
+    <p><strong>Perfil:</strong> {{ perfil }}</p>
+    <a href="{{ url_for('logout') }}">Sair</a>
+  </div>
+</body>
+</html>
+""")
+
+
 init_db()
+garantir_templates_base()
 
 
 def login_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         if "usuario_id" not in session:
-            flash("Inicia sessão para aceder.", "aviso")
+            flash("Inicia sessão para continuar.")
             return redirect(url_for("login"))
         return f(*args, **kwargs)
 
@@ -44,7 +135,7 @@ def login():
         senha = request.form.get("senha") or ""
 
         if not email or not senha:
-            flash("Preencha o e-mail e a senha.", "erro")
+            flash("Preencha o e-mail e a senha.")
             return render_template("login.html")
 
         conn = get_connection()
@@ -58,7 +149,7 @@ def login():
             session["usuario_perfil"] = user["perfil"]
             return redirect(url_for("painel"))
 
-        flash("E-mail ou senha inválidos.", "erro")
+        flash("E-mail ou senha inválidos.")
 
     return render_template("login.html")
 
@@ -69,25 +160,20 @@ def registar():
         nome = (request.form.get("nome") or "").strip()
         email = (request.form.get("email") or "").strip().lower()
         senha = request.form.get("senha") or ""
-        confirmar = request.form.get("confirmar_senha") or ""
 
         if not nome or not email or not senha:
-            flash("Preencha todos os campos obrigatórios.", "erro")
+            flash("Preencha nome, e-mail e senha.")
             return redirect(url_for("login"))
 
         if len(senha) < 6:
-            flash("A senha deve ter pelo menos 6 caracteres.", "erro")
-            return redirect(url_for("login"))
-
-        if confirmar and senha != confirmar:
-            flash("As senhas não coincidem.", "erro")
+            flash("A senha deve ter pelo menos 6 caracteres.")
             return redirect(url_for("login"))
 
         conn = get_connection()
         existente = conn.execute("SELECT id FROM usuarios WHERE email = ?", (email,)).fetchone()
         if existente:
             conn.close()
-            flash("Já existe uma conta com este e-mail.", "erro")
+            flash("Já existe uma conta com este e-mail.")
             return redirect(url_for("login"))
 
         senha_hash = generate_password_hash(senha)
