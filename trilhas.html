@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h3 class="secao-titulo">TRILHAS E VIDA EM COMUNIDADE</h3>
+<section class="grid-trilhas">
+  {% for t in trilhas %}
+  <div class="card-trilha">
+    <h4>{{ t.titulo }}</h4>
+    <p>{{ t.descricao }}</p>
+    <div class="barra-progresso-wrap">
+      <div class="barra-trilho">
+        <div class="barra-preenchimento" style="width: {{ t.progresso }}%;"></div>
+      </div>
+      <span class="progresso-perc">{{ t.progresso }}%</span>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<h3 class="secao-titulo">MENSAGENS EM ÁUDIO, FOTOS E VÍDEOS DO PASTOR</h3>
+<section class="grid-recursos">
+  {% for r in recursos %}
+  {% set origem = resolver_origem_recurso(r.url) %}
+  <div class="card-recurso">
+    <span class="badge-recurso">{{ r.tipo }}</span>
+    <h4>{{ r.titulo }}</h4>
+    {% if r.descricao %}
+    <p style="font-size: 13px; color: var(--texto-suave); margin-top: 4px;">{{ r.descricao }}</p>
+    {% endif %}
+
+    {% if r.tipo == 'imagem' %}
+    <img src="{{ origem }}" alt="{{ r.titulo }}" style="width: 100%; border-radius: 10px; margin-top: 8px; max-height: 240px; object-fit: cover;">
+    {% elif r.tipo in ('video', 'pregacao') and not origem.endswith(('.mp3', '.wav', '.m4a')) %}
+      {% if r.url.startswith('local:') %}
+      <video controls class="audio-player-box" style="border-radius: 10px;">
+        <source src="{{ origem }}">
+      </video>
+      {% else %}
+      <div class="video-frame-wrap">
+        <iframe src="{{ origem }}" allowfullscreen></iframe>
+      </div>
+      {% endif %}
+    {% else %}
+    <audio controls class="audio-player-box">
+      <source src="{{ origem }}">
+    </audio>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ titulo_topo or 'Discipulado — Caminho da Fé' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if usuario %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-nav">
+        <div class="sidebar-logo" title="Discipulado — Caminho da Fé">✝</div>
+        <a href="{{ url_for('painel') }}" class="nav-item {% if pagina == 'painel' %}ativo{% endif %}">
+          <span class="icone">⌂</span>
+          <span>Painel</span>
+        </a>
+        <a href="{{ url_for('oracao') }}" class="nav-item {% if pagina == 'oracao' %}ativo{% endif %}">
+          <span class="icone">🙏</span>
+          <span>Oração</span>
+        </a>
+        <a href="{{ url_for('ajuda') }}" class="nav-item {% if pagina == 'ajuda' %}ativo{% endif %}">
+          <span class="icone">?</span>
+          <span>Ajuda</span>
+        </a>
+        {% if usuario.perfil == 'admin' %}
+        <a href="{{ url_for('admin') }}" class="nav-item {% if pagina == 'admin' %}ativo{% endif %}">
+          <span class="icone">✎</span>
+          <span>Pastor</span>
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="sidebar-nav">
+        <a href="{{ url_for('sair') }}" class="nav-item">
+          <span class="icone">↪</span>
+          <span>Sair</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-titulo">{{ titulo_topo }}</div>
+        <div class="topbar-acoes">
+          <span>{{ usuario.nome }}</span>
+          <a href="{{ url_for('sair') }}" class="link-sair">Sair</a>
+        </div>
+      </header>
+
+      <main class="conteudo-principal">
+        {% with mensagens_flash = get_flashed_messages(with_categories=true) %}
+          {% if mensagens_flash %}
+            {% for categoria, msg in mensagens_flash %}
+              <div class="flash-msg flash-{{ categoria }}">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if notificacoes %}
+        <section class="notificacoes-barra" aria-label="Notificações do sistema">
+          {% for n in notificacoes %}
+          <div class="notificacao-card {{ n.tipo }}">
+            <span class="notificacao-titulo">{{ n.titulo }}</span>
+            <p class="notificacao-texto">{{ n.texto }}</p>
+            {% if n.link %}
+            <a href="{{ n.link }}" class="notificacao-link">Abrir secção →</a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </section>
+        {% endif %}
+
+        {% block conteudo %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+    {% with mensagens_flash = get_flashed_messages(with_categories=true) %}
+      {% if mensagens_flash %}
+        {% for categoria, msg in mensagens_flash %}
+          <div class="flash-msg flash-{{ categoria }}" style="margin: 14px auto; max-width: 880px;">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block conteudo_publico %}{% endblock %}
+  {% endif %}
+</body>
+</html>

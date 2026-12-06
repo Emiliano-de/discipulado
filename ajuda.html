@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+{% block conteudo %}
+{% if artigo_selecionado %}
+<section class="card-branco" style="margin-bottom: 18px;">
+  <span class="badge-recurso">{{ artigo_selecionado.categoria }}</span>
+  <h3 style="margin-top: 4px;">{{ artigo_selecionado.titulo }}</h3>
+  <p style="font-size: 14px; margin-bottom: 10px;">{{ artigo_selecionado.conteudo }}</p>
+  <a href="{{ url_for('ajuda') }}" class="notificacao-link">← Voltar às orientações</a>
+</section>
+{% endif %}
+
+<section class="grid-ajuda">
+  <div class="card-branco">
+    <h3>DIREÇÃO NAS LUTAS</h3>
+    <ul class="lista-ajuda">
+      {% for item in lutas %}
+      <li><a href="{{ url_for('ajuda', tema=item.slug) }}">{{ item.titulo }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card-branco">
+    <h3>CAMINHAR E IGREJA</h3>
+    <ul class="lista-ajuda">
+      {% for item in direcao %}
+      <li><a href="{{ url_for('ajuda', tema=item.slug) }}">{{ item.titulo }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card-branco">
+    <h3>EXPLICAÇÕES DA FÉ</h3>
+    <ul class="lista-ajuda">
+      {% for item in explicacao %}
+      <li><a href="{{ url_for('ajuda', tema=item.slug) }}">{{ item.titulo }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="card-branco">
+  <h3>CONVERSA ANÓNIMA COM O PASTOR</h3>
+  <p style="font-size: 13px; color: var(--texto-suave); margin-bottom: 12px;">
+    A tua identidade não é exibida como nome pessoal nas mensagens anónimas.
+  </p>
+
+  <div class="chat-box">
+    {% for m in mensagens %}
+    <div class="chat-msg">
+      <strong>{{ m.remetente }}:</strong>
+      <div>{{ m.mensagem }}</div>
+    </div>
+    {% else %}
+    <p style="font-size: 13px; color: var(--texto-suave);">Nenhuma mensagem na conversa anónima ainda.</p>
+    {% endfor %}
+  </div>
+
+  <form action="{{ url_for('enviar_chat_anonimo') }}" method="POST" class="form-linha">
+    <input type="text" name="mensagem" placeholder="Escreve anonimamente ao pastor..." required>
+    <button type="submit" class="btn-pequeno-azul">ENVIAR ANÓNIMO</button>
+  </form>
+</section>
+{% endblock %}

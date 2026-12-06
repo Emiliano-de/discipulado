@@ -1,0 +1,284 @@
+
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="card-branco" style="margin-bottom: 18px;">
+  <h3>NOVO REGISTO DE MEMBRO OU PASTOR</h3>
+  <form action="{{ url_for('admin_novo_usuario') }}" method="POST">
+    <div class="grid-admin" style="margin-bottom: 10px;">
+      <div>
+        <label class="diario-subtitulo">NOME COMPLETO</label>
+        <input type="text" name="nome" class="input-admin" placeholder="Ex: Maria Fernandes" required>
+      </div>
+      <div>
+        <label class="diario-subtitulo">E-MAIL</label>
+        <input type="email" name="email" class="input-admin" placeholder="maria@discipulado.local" required>
+      </div>
+    </div>
+    <div class="grid-admin" style="margin-bottom: 10px;">
+      <div>
+        <label class="diario-subtitulo">SENHA INICIAL (MÍN. 6 CARACTERES)</label>
+        <input type="password" name="senha" class="input-admin" placeholder="••••••••" required>
+      </div>
+      <div>
+        <label class="diario-subtitulo">PERFIL</label>
+        <select name="perfil" class="select-admin">
+          <option value="discipulo">Membro / Discípulo</option>
+          <option value="admin">Pastor / Administrador</option>
+        </select>
+      </div>
+    </div>
+    <div class="acoes-direita">
+      <button type="submit" class="btn-pequeno-dourado">CRIAR REGISTO</button>
+    </div>
+  </form>
+
+  {% if usuarios_lista %}
+  <span class="diario-subtitulo" style="margin-top: 14px;">CONTAS REGISTADAS</span>
+  <ul class="lista-pedidos">
+    {% for u in usuarios_lista %}
+    <li><strong>{{ u.nome }}</strong> — {{ u.email }} ({{ u.perfil }})</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="grid-admin" style="margin-bottom: 18px;">
+  <div class="card-branco">
+    <h3>DIREÇÃO (LUTAS, IGREJA, CAMINHAR &amp; EXPLICAÇÕES)</h3>
+    <form action="{{ url_for('admin_editar_orientacao') }}" method="POST">
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">TÓPICO</label>
+        <select name="artigo_id" class="select-admin">
+          {% for o in orientacoes %}
+          <option value="{{ o.id }}">[{{ o.categoria }}] {{ o.titulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">TÍTULO</label>
+        <input type="text" name="titulo" class="input-admin" required>
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">ORIENTAÇÃO / EXPLICAÇÃO</label>
+        <textarea name="conteudo" class="textarea-admin" required></textarea>
+      </div>
+      <div class="acoes-direita">
+        <button type="submit" class="btn-pequeno-azul">GUARDAR DIREÇÃO</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-branco">
+    <h3>PROPÓSITO SEMANAL OU MENSAL &amp; CHECK-IN</h3>
+    <form action="{{ url_for('admin_editar_proposito') }}" method="POST" style="margin-bottom: 16px;">
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">PROPÓSITO</label>
+        <select name="proposito_id" class="select-admin">
+          {% for p in propositos %}
+          <option value="{{ p.id }}">{{ p.periodo }} — {{ p.titulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid-admin" style="margin-bottom: 8px;">
+        <div>
+          <label class="diario-subtitulo">PERÍODO</label>
+          <select name="periodo" class="select-admin">
+            <option value="Semanal">Semanal</option>
+            <option value="Mensal">Mensal</option>
+          </select>
+        </div>
+        <div>
+          <label class="diario-subtitulo">TÍTULO</label>
+          <input type="text" name="titulo" class="input-admin" required>
+        </div>
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">DESCRIÇÃO</label>
+        <textarea name="descricao" class="textarea-admin" required></textarea>
+      </div>
+      <div class="acoes-direita">
+        <button type="submit" class="btn-pequeno-dourado">ATUALIZAR PROPÓSITO</button>
+      </div>
+    </form>
+
+    <form action="{{ url_for('admin_palavra_semana') }}" method="POST">
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">TÍTULO DA DIREÇÃO / PALAVRA</label>
+        <input type="text" name="titulo" class="input-admin" value="{{ palavra.titulo if palavra else '' }}" required>
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">ORIENTAÇÃO DE CHECK-IN (DIÁRIO OU 2 DIAS)</label>
+        <textarea name="mensagem" class="textarea-admin" required>{{ palavra.mensagem if palavra else '' }}</textarea>
+      </div>
+      <div class="acoes-direita">
+        <button type="submit" class="btn-pequeno-azul">PUBLICAR PALAVRA</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="grid-admin" style="margin-bottom: 18px;">
+  <div class="card-branco">
+    <h3>PUBLICAR ÁUDIO, FOTO OU VÍDEO</h3>
+    <form action="{{ url_for('admin_novo_recurso') }}" method="POST" enctype="multipart/form-data">
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">TIPO DE CONTEÚDO</label>
+        <select name="tipo" class="select-admin">
+          <option value="audio">Áudio</option>
+          <option value="imagem">Foto / Imagem</option>
+          <option value="video">Vídeo</option>
+          <option value="pregacao">Pregação</option>
+        </select>
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">TÍTULO</label>
+        <input type="text" name="titulo" class="input-admin" required>
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">DESCRIÇÃO</label>
+        <input type="text" name="descricao" class="input-admin">
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">FICHEIRO LOCAL (ÁUDIO, FOTO OU VÍDEO)</label>
+        <input type="file" name="ficheiro" class="input-admin" accept=".mp4,.webm,.ogg,.mov,.mp3,.wav,.m4a,.png,.jpg,.jpeg,.webp,.gif">
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">OU LINK (YOUTUBE / ÁUDIO / IMAGEM)</label>
+        <input type="text" name="url" class="input-admin" placeholder="https://...">
+      </div>
+      <div class="acoes-direita">
+        <button type="submit" class="btn-pequeno-dourado">DISPONIBILIZAR</button>
+      </div>
+    </form>
+
+    {% if recursos %}
+    <span class="diario-subtitulo" style="margin-top: 14px;">RECURSOS PUBLICADOS</span>
+    <ul class="lista-pedidos">
+      {% for r in recursos %}
+      <li style="justify-content: space-between;">
+        <span>[{{ r.tipo }}] {{ r.titulo }}</span>
+        <form action="{{ url_for('admin_excluir_recurso', recurso_id=r.id) }}" method="POST" style="display: inline;">
+          <button type="submit" class="btn-pequeno-azul" style="padding: 4px 10px;">Apagar</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+
+  <div class="card-branco">
+    <h3>APOIO ANÓNIMO AOS MEMBROS</h3>
+    <div class="chat-box">
+      {% for m in mensagens %}
+      <div class="chat-msg">
+        <strong>{{ m.remetente }}:</strong>
+        <div>{{ m.mensagem }}</div>
+      </div>
+      {% else %}
+      <p style="font-size: 13px; color: var(--texto-suave);">Sem mensagens anónimas.</p>
+      {% endfor %}
+    </div>
+    <form action="{{ url_for('admin_responder_chat') }}" method="POST" class="form-linha">
+      <input type="text" name="resposta" placeholder="Responder em apoio anónimo..." required>
+      <button type="submit" class="btn-pequeno-dourado">RESPONDER</button>
+    </form>
+  </div>
+</section>
+
+<section class="grid-admin">
+  <div class="card-branco">
+    <h3>PROGRESSÃO, CRESCIMENTO E VIDA EM COMUNIDADE</h3>
+    <form action="{{ url_for('admin_progresso_trilha') }}" method="POST" style="margin-bottom: 16px;">
+      <div class="grid-admin" style="margin-bottom: 8px;">
+        <div>
+          <label class="diario-subtitulo">TRILHA</label>
+          <select name="trilha_id" class="select-admin">
+            {% for t in trilhas %}
+            <option value="{{ t.id }}">{{ t.titulo }} ({{ t.progresso }}%)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="diario-subtitulo">PROGRESSÃO (0–100%)</label>
+          <input type="number" name="progresso" min="0" max="100" class="input-admin" value="50" required>
+        </div>
+      </div>
+      <div class="acoes-direita">
+        <button type="submit" class="btn-pequeno-azul">ATUALIZAR PROGRESSÃO</button>
+      </div>
+    </form>
+
+    <form action="{{ url_for('admin_novo_acompanhamento') }}" method="POST">
+      <div class="grid-admin" style="margin-bottom: 8px;">
+        <div>
+          <label class="diario-subtitulo">MEMBRO</label>
+          <select name="discipulo_id" class="select-admin">
+            <option value="">Todos os membros</option>
+            {% for d in discipulos %}
+            <option value="{{ d.id }}">{{ d.nome }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="diario-subtitulo">EIXO</label>
+          <input type="text" name="progressao" class="input-admin" value="Crescimento e Vida em Comunidade" required>
+        </div>
+      </div>
+      <div class="campo-grupo">
+        <label class="diario-subtitulo">OBSERVAÇÃO PASTORAL</label>
+        <textarea name="observacao" class="textarea-admin" required></textarea>
+      </div>
+      <div class="acoes-direita">
+        <button type="submit" class="btn-pequeno-dourado">GUARDAR ACOMPANHAMENTO</button>
+      </div>
+    </form>
+
+    <span class="diario-subtitulo" style="margin-top: 14px;">REGISTOS DE ACOMPANHAMENTO</span>
+    <ul class="lista-pedidos">
+      {% for a in acompanhamentos %}
+      <li><strong>{{ a.discipulo_nome or 'Todos' }}</strong> ({{ a.progressao }}): {{ a.observacao }}</li>
+      {% else %}
+      <li>Sem registos ainda.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card-branco">
+    <h3>CHECK-INS DOS MEMBROS &amp; ORAÇÕES</h3>
+    <span class="diario-subtitulo">CHECK-INS RECENTES</span>
+    <ul class="lista-pedidos">
+      {% for c in checkins %}
+      <li><strong>{{ c.discipulo_nome }}</strong> — {{ c.estado }}: {{ c.nota }}</li>
+      {% else %}
+      <li>Sem check-ins registados.</li>
+      {% endfor %}
+    </ul>
+
+    <form action="{{ url_for('admin_nova_oracao') }}" method="POST" style="margin-top: 12px;">
+      <span class="diario-subtitulo">PUBLICAR ORAÇÃO PARA OS MEMBROS</span>
+      <div class="campo-grupo">
+        <input type="text" name="titulo" class="input-admin" placeholder="Título da oração" required>
+      </div>
+      <div class="campo-grupo">
+        <textarea name="texto" class="textarea-admin" placeholder="Texto da oração" required></textarea>
+      </div>
+      <div class="acoes-direita">
+        <button type="submit" class="btn-pequeno-azul">PUBLICAR ORAÇÃO</button>
+      </div>
+    </form>
+
+    {% if oracoes_oficiais %}
+    <ul class="lista-pedidos" style="margin-top: 12px;">
+      {% for o in oracoes_oficiais %}
+      <li style="justify-content: space-between;">
+        <span><strong>{{ o.titulo }}</strong></span>
+        <form action="{{ url_for('admin_excluir_oracao', oracao_id=o.id) }}" method="POST" style="display: inline;">
+          <button type="submit" class="btn-pequeno-dourado" style="padding: 4px 10px;">Remover</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

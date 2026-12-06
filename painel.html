@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="boas-vindas-card">
+  <div class="avatar-circulo">{{ iniciais }}</div>
+  <div>
+    <div style="font-size: 12px; color: var(--texto-suave);">Bem-vindo,</div>
+    <strong style="font-size: 16px;">{{ usuario.nome }}</strong>
+  </div>
+</section>
+
+<h3 class="secao-titulo">PROGRESSÃO E CRESCIMENTO (ACOMPANHADO PELO PASTOR)</h3>
+<section class="grid-trilhas">
+  {% for t in trilhas %}
+  <div class="card-trilha">
+    <h4>{{ t.titulo }}</h4>
+    <p>{{ t.descricao }}</p>
+    <div class="barra-progresso-wrap">
+      <div class="barra-trilho">
+        <div class="barra-preenchimento" style="width: {{ t.progresso }}%;"></div>
+      </div>
+      <span class="progresso-perc">{{ t.progresso }}%</span>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="grid-inferior">
+  <div class="card-branco">
+    <h3>DIÁRIO ESPIRITUAL</h3>
+    <form action="{{ url_for('salvar_diario') }}" method="POST">
+      <label class="diario-subtitulo" for="texto-diario">REFLEXÃO PESSOAL DO DIA</label>
+      <textarea id="texto-diario" name="texto" class="textarea-diario" placeholder="Escreve aqui o que Deus falou ao teu coração hoje...">{{ ultima_nota }}</textarea>
+      <div class="acoes-direita">
+        <button type="submit" class="btn-pequeno-azul">SALVAR</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-branco">
+    <h3>PEDIDOS DE ORAÇÃO</h3>
+    <ul class="lista-pedidos">
+      {% for p in pedidos %}
+      <li>{{ p.pedido }}</li>
+      {% else %}
+      <li>Sem pedidos registados ainda.</li>
+      {% endfor %}
+    </ul>
+    <form action="{{ url_for('novo_pedido_oracao') }}" method="POST" class="form-linha">
+      <input type="hidden" name="destino" value="painel">
+      <input type="text" name="pedido" placeholder="Novo pedido de oração" required>
+      <button type="submit" class="btn-pequeno-dourado">ENVIAR</button>
+    </form>
+  </div>
+
+  <div class="card-branco">
+    <h3>PROPÓSITO, DIREÇÃO &amp; CHECK-IN</h3>
+    {% if palavra %}
+    <div class="proposito-item">
+      <strong>{{ palavra.titulo }}</strong>
+      <span>{{ palavra.mensagem }}</span>
+    </div>
+    {% endif %}
+
+    {% for item in propositos %}
+    <div class="proposito-item">
+      <strong>{{ item.periodo }} — {{ item.titulo }}</strong>
+      <span>{{ item.descricao }}</span>
+    </div>
+    {% endfor %}
+
+    {% for a in acompanhamentos %}
+    <div class="proposito-item">
+      <strong>{{ a.progressao }}</strong>
+      <span>{{ a.observacao }}</span>
+    </div>
+    {% endfor %}
+
+    <div class="proposito-item">
+      <strong>CHECK-IN ESPIRITUAL (DIÁRIO OU A CADA 2 DIAS)</strong>
+      {% if aviso_checkin %}
+      <div class="alerta-checkin">
+        Já passaram 2 dias ou mais — faz o teu check-in para partilhar como estás.
+      </div>
+      {% endif %}
+      <form action="{{ url_for('registrar_checkin') }}" method="POST">
+        <div class="campo-grupo" style="margin-bottom: 8px;">
+          <label for="checkin-estado">COMO ESTÁS HOJE?</label>
+          <select id="checkin-estado" name="estado" class="select-admin">
+            <option value="Firme e em paz">Firme e em paz</option>
+            <option value="Em oração e busca">Em oração e busca</option>
+            <option value="Enfrentando uma luta">Enfrentando uma luta</option>
+            <option value="Preciso de conversa anónima">Preciso de conversa anónima</option>
+          </select>
+        </div>
+        <div class="form-linha">
+          <input type="text" name="nota" placeholder="Partilha breve..." required>
+          <button type="submit" class="btn-pequeno-azul">REGISTAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<h3 class="secao-titulo" style="margin-top: 22px;">PRONTUÁRIO PASTORAL — ÁUDIOS, FOTOS E VÍDEOS</h3>
+<section class="grid-recursos">
+  {% for r in recursos %}
+  {% set origem = resolver_origem_recurso(r.url) %}
+  <div class="card-recurso">
+    <span class="badge-recurso">{{ r.tipo }}</span>
+    <h4>{{ r.titulo }}</h4>
+    {% if r.descricao %}
+    <p style="font-size: 13px; color: var(--texto-suave); margin-top: 4px;">{{ r.descricao }}</p>
+    {% endif %}
+
+    {% if r.tipo == 'imagem' %}
+    <img src="{{ origem }}" alt="{{ r.titulo }}" style="width: 100%; border-radius: 10px; margin-top: 8px; max-height: 240px; object-fit: cover;">
+    {% elif r.tipo in ('video', 'pregacao') and not origem.endswith(('.mp3', '.wav', '.m4a')) %}
+      {% if r.url.startswith('local:') %}
+      <video controls class="audio-player-box" style="border-radius: 10px;">
+        <source src="{{ origem }}">
+      </video>
+      {% else %}
+      <div class="video-frame-wrap">
+        <iframe src="{{ origem }}" allowfullscreen></iframe>
+      </div>
+      {% endif %}
+    {% else %}
+    <audio controls class="audio-player-box">
+      <source src="{{ origem }}">
+    </audio>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

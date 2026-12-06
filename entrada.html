@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block conteudo_publico %}
+<div class="entrada-wrapper">
+  <header class="hero-topo">
+    <div class="cruz-icone">✝</div>
+    <h1>DISCIPULADO — CAMINHO DA FÉ</h1>
+
+    <svg class="amanhecer-svg" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <circle cx="720" cy="135" r="78" fill="#CFA658" opacity="0.92"></circle>
+      <path d="M0,135 Q360,85 720,125 T1440,115 L1440,160 L0,160 Z" fill="#F4ECDC"></path>
+    </svg>
+  </header>
+
+  <main class="auth-container">
+    <section class="auth-card">
+      <h2>ENTRAR</h2>
+      <form action="{{ url_for('login') }}" method="POST">
+        <div class="campo-grupo">
+          <label for="login-email">E-MAIL</label>
+          <input id="login-email" type="email" name="email" placeholder="admin@discipulado.local" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="login-senha">SENHA</label>
+          <input id="login-senha" type="password" name="senha" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-pill btn-azul">ENTRAR</button>
+      </form>
+    </section>
+
+    <section class="auth-card">
+      <h2>CRIAR CONTA</h2>
+      <form action="{{ url_for('registar') }}" method="POST">
+        <div class="campo-grupo">
+          <label for="reg-nome">NOME COMPLETO</label>
+          <input id="reg-nome" type="text" name="nome" placeholder="Seu nome" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="reg-email">E-MAIL</label>
+          <input id="reg-email" type="email" name="email" placeholder="voce@exemplo.com" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="reg-senha">SENHA</label>
+          <input id="reg-senha" type="password" name="senha" placeholder="Mínimo 6 caracteres" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="reg-confirmar">CONFIRMAR SENHA</label>
+          <input id="reg-confirmar" type="password" name="confirmar_senha" placeholder="Repita a senha" required>
+        </div>
+        <button type="submit" class="btn-pill btn-dourado">CRIAR CONTA</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="entrada-rodape">
+    <a href="{{ url_for('entrada') }}">Esqueci a senha</a>
+    <a href="{{ url_for('entrada') }}">Precisa de ajuda?</a>
+  </footer>
+</div>
+{% endblock %}
