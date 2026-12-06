@@ -12,7 +12,7 @@ from flask import (
 from werkzeug.security import check_password_hash, generate_password_hash
 from db import get_connection, init_db
 
-app = Flask(_name_)
+app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "discipulado-chave-segura-2026")
 
 # Garante que as tabelas existem mesmo quando o Gunicorn inicia a aplicação
@@ -126,6 +126,6 @@ def logout():
     return redirect(url_for("login"))
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)
